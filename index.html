@@ -148,10 +148,10 @@
       </div>
       <div id="track"><div class="in"><div class="bar"></div><div id="ph"></div></div></div>
       <div id="tools">
-        <button class="tool" data-t="ellipse" data-i>◯ 圈</button>
+        <button class="tool" data-t="pen" data-i>✎ 手画</button>
         <button class="tool" data-t="arrow" data-i>➝ 箭头</button>
         <button class="tool" data-t="rect" data-i>▭ 框</button>
-        <button class="tool" data-t="pen" data-i>✎ 手画</button>
+        <button class="tool" data-t="ellipse" data-i>◯ 圈</button>
         <button class="tool" id="undo" data-i>↶ 撤销</button>
       </div>
     </div>
@@ -215,7 +215,7 @@ const TC = {ellipse: 'e', rect: 'r', line: 'l', arrow: 'a', pen: 'p', pin: 'd'};
 const KEY = 'quangai_client_v1';
 const V = $('#vid'), P = $('#pic'), CV = $('#cv');
 const urls = {};          // sig → 这次打开页面选的文件的地址（刷新就没了，批注还在）
-let st = {who: '', files: []}, cur = -1, tool = 'ellipse', sel = null, drag = null, scrub = false, saveT = null;
+let st = {who: '', files: []}, cur = -1, tool = 'pen', sel = null, drag = null, scrub = false, saveT = null;
 let cfg = null;           // 剪辑师发来的链接里带的信息（标题、帧率、看点、收件邮箱），没有也能用
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
@@ -538,7 +538,7 @@ $('#lang').onclick = () => setLang(LANG === 'en' ? 'zh' : 'en', true);
 function boot() {
   readCfg();
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.files)) { st = s; st.files.forEach(f => { delete f._pos; f.marks = f.marks || []; }); } } catch (e) {}
-  setTool('ellipse'); $('#send').disabled = !hasAny();
+  setTool('pen'); $('#send').disabled = !hasAny();
   let l = null; try { l = localStorage.getItem(KEY + '_lang'); } catch (e) {}
   // 客户自己切过就记住；没切过：链接里指定的语言，再不然看手机语言（中文手机出中文，其余出英文）
   setLang(l || (cfg && cfg.lang) || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'));
