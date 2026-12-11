@@ -65,9 +65,7 @@
   .row { display: flex; gap: 8px; align-items: stretch; }
   textarea { flex: 1; width: 100%; background: #14151a; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; resize: none; min-height: 64px; outline: none; display: block; font-size: 16px; }
   textarea:focus { border-color: var(--acc); }
-  .mic { flex: none; width: 48px; background: #262934; border: 1px solid var(--line); border-radius: 10px; font-size: 20px; }
-  .mic.rec { background: var(--red); border-color: var(--red); animation: pulse 1s infinite; }
-  @keyframes pulse { 50% { opacity: .6; } }
+  textarea::placeholder { font-size: 14px; line-height: 1.45; }
   .rng { margin-top: 8px; background: none; border: 1px dashed var(--line); border-radius: 8px; color: var(--dim); font-size: 13px; padding: 6px 10px; width: 100%; text-align: left; }
   .rng.set { border-style: solid; color: #ffb3bb; }
   #empty { color: var(--dim); font-size: 14px; padding: 4px 2px; }
@@ -123,6 +121,8 @@
     html[lang="en"] .tool { font-size: 15px; padding: 6px 12px; } html[lang="en"] #tools { gap: 6px; padding: 8px 10px; }
     #start p, #start ol, #restore { max-width: 560px; } #right { padding: 14px 14px calc(24px + env(safe-area-inset-bottom)); }
   }
+  /* 手机横屏右栏窄：输入框加高，三行的提示才放得下 */
+  @media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) { #right textarea { min-height: 84px; } }
 </style>
 </head>
 <body>
@@ -193,18 +193,15 @@ const EN = {
   '重新选一下这个文件，就能接着看画面、接着改。': 'Choose this file again to see the picture and keep editing.',
   '还没有标记。播放到要改的地方停下，用手指在画面上画一个圈，这里就会出现一格让你写意见。': 'No marks yet. Pause where you want a change and draw a circle on the picture with your finger — a box will appear here for your note.',
   '还没有标记。用手指在图上画一个圈，这里就会出现一格让你写意见。': 'No marks yet. Draw a circle on the image with your finger — a box will appear here for your note.',
-  '这里要改成什么？可以点右边的话筒直接说': 'What should change here? Tap the mic to dictate',
+  '这里要改成什么？也可以点键盘上的话筒说话': 'What should change? You can use the keyboard mic',
   '这一段都算：{0} → {1}（点一下取消）': 'Applies to this whole part: {0} → {1} (tap to cancel)',
   '⇥ 这个问题一直持续到现在播放的位置': '⇥ This issue continues up to where the video is now',
   '先把画面播到这个问题结束的位置，再点这里': 'First move the video to where this issue ends, then tap here',
   '整段视频的意见（不用画圈的写这里）': 'Notes on the whole video (no circle needed)', '整张图的意见（不用画圈的写这里）': 'Notes on the whole image (no circle needed)',
   '比如：整体节奏再快一点 / 结尾太突然': 'e.g. Make the pacing a bit faster / the ending feels abrupt', '比如：整体再亮一点': 'e.g. Make it a little brighter overall',
-  '文件': 'Files', '＋ 再选一个文件': '＋ Add another file', '清空全部批注': 'Clear all notes', '删掉': 'Delete', '说话转文字': 'Dictate',
+  '文件': 'Files', '＋ 再选一个文件': '＋ Add another file', '清空全部批注': 'Clear all notes', '删掉': 'Delete',
   '把这台手机上存的批注全部清空？清空后找不回来。': 'Clear all notes saved on this phone? This can’t be undone.',
   '把这台手机上存的批注全部清空？': 'Clear all notes saved on this phone?',
-  '这个浏览器不能直接听写。点一下输入框，按键盘上的话筒说话，一样能转成文字。': 'This browser can’t dictate directly. Tap the text box and use the microphone key on your keyboard — it turns speech into text the same way.',
-  '没有拿到话筒权限。也可以点输入框，用键盘上的话筒说话。': 'Microphone permission was not granted. You can also tap the text box and use the microphone key on your keyboard.',
-  '正在听，说完再点一下话筒': 'Listening… tap the mic again when you finish',
   '共 {0} 处标记': '{0} mark(s)', '，另有整体意见': ', plus overall notes', '。': '.',
   '批注码已复制。回到微信、短信或邮件里粘贴，发给剪辑师。': 'Code copied. Paste it into a text message, WeChat or email to your editor.',
   '没复制成功：长按上面的批注码，全选后复制。': 'Couldn’t copy. Press and hold the code above, select all, then copy.',
@@ -439,12 +436,11 @@ function notes() {
   for (const m of list) {
     const c = document.createElement('div'); c.className = 'card'; c.dataset.id = m.id;
     c.innerHTML = `<div class="top"><span class="num">${m.n}</span>` + (vid ? `<button class="tm">${fmt(m.t)}</button>` : '') + `<span class="ty">${T(TY[m.type])}</span><button class="del" aria-label="${T('删掉')}">✕</button></div>`
-      + `<div class="row"><textarea placeholder="${T('这里要改成什么？可以点右边的话筒直接说')}">${esc(m.text || '')}</textarea><button class="mic" aria-label="${T('说话转文字')}">🎤</button></div>`
+      + `<div class="row"><textarea placeholder="${T('这里要改成什么？也可以点键盘上的话筒说话')}">${esc(m.text || '')}</textarea></div>`
       + (vid ? `<button class="rng${m.t2 != null ? ' set' : ''}">${m.t2 != null ? T('这一段都算：{0} → {1}（点一下取消）', fmt(m.t), fmt(m.t2)) : T('⇥ 这个问题一直持续到现在播放的位置')}</button>` : '');
     const ta = c.querySelector('textarea');
     ta.oninput = () => { m.text = ta.value; persist(); };
     ta.onfocus = () => { if (sel === m.id) return; sel = m.id; if (vid) timeline(); markCards(); paint(); };
-    c.querySelector('.mic').onclick = ev => listen(ta, ev.currentTarget);
     c.querySelector('.del').onclick = () => { f.marks = f.marks.filter(x => x !== m); if (sel === m.id) sel = null; persist(); notes(); timeline(); paint(); };
     if (vid) {
       c.querySelector('.tm').onclick = () => { V.pause(); sel = m.id; seek(m.t); timeline(); };
@@ -458,9 +454,9 @@ function notes() {
   }
   const h2 = document.createElement('h3'); h2.textContent = T(vid ? '整段视频的意见（不用画圈的写这里）' : '整张图的意见（不用画圈的写这里）'); box.appendChild(h2);
   const row = document.createElement('div'); row.className = 'row';
-  row.innerHTML = `<textarea placeholder="${T(vid ? '比如：整体节奏再快一点 / 结尾太突然' : '比如：整体再亮一点')}"></textarea><button class="mic" aria-label="${T('说话转文字')}">🎤</button>`;
+  row.innerHTML = `<textarea placeholder="${T(vid ? '比如：整体节奏再快一点 / 结尾太突然' : '比如：整体再亮一点')}"></textarea>`;
   const ta = row.querySelector('textarea'); ta.value = f.note || ''; ta.oninput = () => { f.note = ta.value; persist(); };
-  row.querySelector('.mic').onclick = ev => listen(ta, ev.currentTarget); box.appendChild(row);
+  box.appendChild(row);
   // 文件
   const h3 = document.createElement('h3'); h3.textContent = T('文件'); box.appendChild(h3);
   const chips = document.createElement('div'); chips.className = 'chips';
@@ -471,21 +467,6 @@ function notes() {
 }
 function focusNote(id) { const c = $(`.card[data-id="${id}"]`); if (!c) return; c.scrollIntoView({block: 'nearest', behavior: 'smooth'}); if (matchMedia('(pointer: fine)').matches) c.querySelector('textarea').focus(); }
 function clearAll() { if (!confirm(T('把这台手机上存的批注全部清空？清空后找不回来。'))) return; st.files = st.files.filter(f => urls[f.sig]); st.files.forEach(f => { f.marks = []; f.note = ''; }); sel = null; persist(); if (st.files.length) openFile(Math.min(cur, st.files.length - 1)); else location.reload(); }
-
-// ---------- 说话转文字（在这台手机上转，不录音、不上传到剪辑师那里） ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-const KB_TIP = '这个浏览器不能直接听写。点一下输入框，按键盘上的话筒说话，一样能转成文字。';   // 用的时候再 T()
-function listen(ta, btn) {
-  if (rec) { rec.stop(); return; }
-  if (!SR || !window.isSecureContext) { toast(T(KB_TIP), 5000); ta.focus(); return; }
-  const r = new SR(), base = ta.value; let fin = '';
-  r.lang = LANG === 'en' ? 'en-US' : 'zh-CN';   // 听写的语言跟着界面语言走 r.interimResults = true; r.continuous = true;
-  r.onresult = e => { let mid = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript; else mid += x[0].transcript; } ta.value = base + fin + mid; ta.dispatchEvent(new Event('input')); };
-  r.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; toast(T(e.error === 'not-allowed' ? '没有拿到话筒权限。也可以点输入框，用键盘上的话筒说话。' : KB_TIP), 5000); };
-  r.onend = () => { rec = null; btn.classList.remove('rec'); };
-  try { r.start(); rec = r; btn.classList.add('rec'); toast(T('正在听，说完再点一下话筒')); } catch (err) { toast(T(KB_TIP), 5000); }
-}
 
 // ---------- 发送：生成批注码 ----------
 function crc32(u8) { let t = crc32.t; if (!t) { t = crc32.t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = t[(c ^ u8[i]) & 255] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0'); }
@@ -517,7 +498,7 @@ async function pack(obj) {
 // 发出去的只有批注码这一串（意见都装在码里，剪辑师导入后才看得到），不带看得懂的清单
 async function message() { return pack(compact()); }
 async function openSheet() {
-  if (rec) rec.stop(); V.pause(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  V.pause(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   $('#who').value = st.who || ''; $('#sum').textContent = T('共 {0} 处标记', nmarks()) + (st.files.filter(f => (f.note || '').trim()).length ? T('，另有整体意见') : '') + T('。');
   $('#out').value = await message(); $('#sheet').style.display = 'flex';
   $('#share').style.display = navigator.share ? '' : 'none';
